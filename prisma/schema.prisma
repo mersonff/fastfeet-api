@@ -1,0 +1,101 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  DELIVERYMAN
+}
+
+enum OrderStatus {
+  WAITING
+  WITHDRAWN
+  DELIVERED
+  RETURNED
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  cpf       String   @unique
+  password  String
+  role      UserRole
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  orders Order[]
+
+  @@map("users")
+}
+
+model Recipient {
+  id        String   @id @default(uuid())
+  name      String
+  email     String
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Address fields
+  street       String
+  number       String
+  complement   String?
+  neighborhood String
+  city         String
+  state        String
+  zipCode      String  @map("zip_code")
+  latitude     Decimal @db.Decimal(10, 8)
+  longitude    Decimal @db.Decimal(11, 8)
+
+  orders        Order[]
+  notifications Notification[]
+
+  @@map("recipients")
+}
+
+model Order {
+  id           String      @id @default(uuid())
+  recipientId  String      @map("recipient_id")
+  deliverymanId String?    @map("deliveryman_id")
+  attachmentId String?     @unique @map("attachment_id")
+  status       OrderStatus @default(WAITING)
+  postedAt     DateTime?   @map("posted_at")
+  withdrawnAt  DateTime?   @map("withdrawn_at")
+  deliveredAt  DateTime?   @map("delivered_at")
+  returnedAt   DateTime?   @map("returned_at")
+  createdAt    DateTime    @default(now()) @map("created_at")
+  updatedAt    DateTime    @updatedAt @map("updated_at")
+
+  recipient   Recipient    @relation(fields: [recipientId], references: [id])
+  deliveryman User?        @relation(fields: [deliverymanId], references: [id])
+  attachment  Attachment?  @relation(fields: [attachmentId], references: [id])
+
+  @@map("orders")
+}
+
+model Attachment {
+  id    String @id @default(uuid())
+  title String
+  url   String
+
+  order Order?
+
+  @@map("attachments")
+}
+
+model Notification {
+  id          String    @id @default(uuid())
+  recipientId String    @map("recipient_id")
+  title       String
+  content     String
+  readAt      DateTime? @map("read_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  recipient Recipient @relation(fields: [recipientId], references: [id])
+
+  @@map("notifications")
+}

@@ -1,0 +1,103 @@
+@baseUrl = http://localhost:3333
+@authToken = YOUR_JWT_TOKEN_HERE
+
+### Authenticate as Admin
+POST {{baseUrl}}/sessions
+Content-Type: application/json
+
+{
+  "cpf": "00000000000",
+  "password": "admin123"
+}
+
+### Authenticate as Deliveryman
+POST {{baseUrl}}/sessions
+Content-Type: application/json
+
+{
+  "cpf": "11111111111",
+  "password": "deliveryman123"
+}
+
+### Register Deliveryman (Admin only)
+POST {{baseUrl}}/deliverymen
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+  "name": "José Silva",
+  "cpf": "22222222222",
+  "password": "123456"
+}
+
+### Create Recipient (Admin only)
+POST {{baseUrl}}/recipients
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+  "name": "Maria Santos",
+  "email": "maria@example.com",
+  "street": "Rua das Flores",
+  "number": "456",
+  "neighborhood": "Jardim",
+  "city": "São Paulo",
+  "state": "SP",
+  "zipCode": "12345678",
+  "latitude": -23.550520,
+  "longitude": -46.633308
+}
+
+### Create Order (Admin only)
+POST {{baseUrl}}/orders
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+  "recipientId": "RECIPIENT_ID_HERE"
+}
+
+### Mark Order as Waiting (Admin only)
+PATCH {{baseUrl}}/orders/ORDER_ID_HERE/waiting
+Authorization: Bearer {{authToken}}
+
+### Withdraw Order (Deliveryman)
+PATCH {{baseUrl}}/orders/ORDER_ID_HERE/withdraw
+Authorization: Bearer {{authToken}}
+
+### Deliver Order (Deliveryman - with photo)
+PATCH {{baseUrl}}/orders/ORDER_ID_HERE/deliver
+Authorization: Bearer {{authToken}}
+Content-Type: multipart/form-data; boundary=----WebKitFormBoundary
+
+------WebKitFormBoundary
+Content-Disposition: form-data; name="photo"; filename="delivery-proof.jpg"
+Content-Type: image/jpeg
+
+< ./path/to/image.jpg
+------WebKitFormBoundary--
+
+### Return Order (Admin only)
+PATCH {{baseUrl}}/orders/ORDER_ID_HERE/return
+Authorization: Bearer {{authToken}}
+
+### Fetch Nearby Orders (Deliveryman)
+GET {{baseUrl}}/nearby/orders?latitude=-23.550520&longitude=-46.633308&page=1
+Authorization: Bearer {{authToken}}
+
+### Fetch Deliveryman Orders (Deliveryman)
+GET {{baseUrl}}/deliverymen/me/orders?page=1
+Authorization: Bearer {{authToken}}
+
+### Change User Password (Admin only)
+PATCH {{baseUrl}}/users/USER_ID_HERE/password
+Content-Type: application/json
+Authorization: Bearer {{authToken}}
+
+{
+  "newPassword": "newpassword123"
+}
+
+### Delete Deliveryman (Admin only)
+DELETE {{baseUrl}}/deliverymen/DELIVERYMAN_ID_HERE
+Authorization: Bearer {{authToken}}
